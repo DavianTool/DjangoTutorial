@@ -4,13 +4,15 @@ from django.db.models import Sum
 
 class Author(models.Model):
     userAuthor = models.OneToOneField(User, on_delete = models.CASCADE)
-    u_Raiting = models.IntegerField(default = 0)
+    u_raiting = models.IntegerField(default = 0)
 
     def update_raiting(self):
         common_p_raiting = Post.objects.filter(author_id = self.userAuthor_id).aggregate(Sum('p_raiting'))['p_raiting__sum'] * 3
         common_c_raiting = Comment.objects.filter(user_id = self.userAuthor_id).aggregate(Sum('c_raiting'))['c_raiting__sum']
         common_ca_raiting = Comment.objects.filter(_post_id__author_id = self.userAuthor_id).aggregate(Sum('c_raiting'))['c_raiting__sum']
-        print(common_ca_raiting)
+        self.u_raiting = common_ca_raiting + common_p_raiting + common_c_raiting
+        print(f'Рейтинг пользователя "{self.userAuthor}": {self.u_raiting}')
+        self.save()
 
 class Category(models.Model):
     c_name = models.CharField(unique = True)
@@ -33,7 +35,7 @@ class Post(models.Model):
     category = models.ManyToManyField(Category, through = 'postcategory')
 
     def preview(self):
-         print(self.p_content[0: 125], end = '...\n')
+         return f'{self.p_content[0: 125]}...\n'
 
     def like(self):
         self.p_raiting += 1
