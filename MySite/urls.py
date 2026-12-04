@@ -20,4 +20,9 @@ from django.urls import include, path
 urlpatterns = [
     path('polls/', include("polls.urls")),
     path('admin/', admin.site.urls),
+    path('pages/', include('django.contrib.flatpages.urls')),
+    # Делаем так, чтобы все адреса из нашего приложения (simpleapp/urls.py)
+    # подключались к главному приложению с префиксом products/.
+    path('products/', include('SimpleApp.urls')),
+    path('news/', include('NewsPortal.urls')),
 ]

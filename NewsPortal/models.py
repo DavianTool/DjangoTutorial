@@ -49,6 +49,9 @@ class Post(models.Model):
             self.p_raiting = 0
             self.save()
 
+    def __str__(self):
+        return f'{self.p_title.title()}: {self.p_content.title()}'
+
 class PostCategory(models.Model):
     post_c = models.ForeignKey(Post, on_delete = models.CASCADE)
     category_p = models.ForeignKey(Category, on_delete = models.CASCADE)

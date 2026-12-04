@@ -1,0 +1,32 @@
+<!-- 1. Вывести новости в следующем виде - 
+	заголовок, дата публикации, затем первые 20 слов текста статьи.
+	Можно выводить как списком, так и таблицей. Новости должны выводиться в порядке от более свежей к старой.
+     2. Сверху страницы должно быть выведено количество всех новостей (используется фильтр news/length)
+     3. По ссылке /news/<id новости> должна выводиться детальная информация о новости.
+     4. Заголовок, дата публикации в формате день.месяц.год и полный текст статьи.
+{% extends 'flatpages/default.html' %}
+
+{% load custom_filter %}
+{% block title %}
+	Posts
+{% endblock title %}
+
+{% block content %}
+<h1>Все статьи: {{ posts|length }}</h1>
+<hr>
+<table>
+	<tr>
+		<td align='center'><b>Заголовок</b></td>
+		<td align='center'><b>Дата публикации</b></td>
+		<td align='center'><b>Текст статьи</b></td>
+	</tr>
+	{% for post in posts %}
+	<tr>
+		<!--<td>{{ post.id }} </td>-->
+		<td>{{ post.p_title|censor }}</td>
+		<td>{{ post.p_time|date:'d M Y' }} </td>
+		<td>{{ post.p_content|truncatewords:20|censor }}</td>
+	</tr>
+	{% endfor %}
+</table>
+{% endblock content %}
