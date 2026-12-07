@@ -1,10 +1,10 @@
 from datetime import datetime
-from django.shortcuts import render
-# Импортируем класс, который говорит нам о том,
-# что в этом представлении мы будем выводить список объектов из БД
-from django.views.generic import ListView, DetailView
+from django.urls import reverse_lazy
+#from django.shortcuts import render
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from .forms import ProductForm
 from .models import Product
-
+from .filters import ProductFilter
 
 class ProductsList(ListView):
     # Указываем модель, объекты которой мы будем выводить
@@ -18,9 +18,25 @@ class ProductsList(ListView):
     # Его надо указать, чтобы обратиться к списку объектов в html-шаблоне.
     context_object_name = 'products'
     # Метод get_context_data позволяет на изменить набор данных, который будет передан в шаблон.
+    paginate_by = 2
+    
+    def get_queryset(self):
+        # Получаем обычный запрос
+        queryset = super().get_queryset()
+        # Используем наш класс фильтрации.
+        # self.request.GET содержит объект QueryDict, который мы рассматривали
+        # в этом юните ранее.
+        # Сохранаяем нашу фильтрацию в объекте класса,
+        # чтобы потом добавить в контекст и использовать в шаблоне.
+        self.filterset = ProductFilter(self.request.GET, queryset)
+        # Возвращаем из функции отфильтрованный список товаров
+        return self.filterset.qs
+
     def get_context_data(self, **kwargs):
         # С помощью super() мы обращаемся к родительским классам и вызываем у них метод get_context_data с теми же аргументами, что и были переданы нам. в ответе мы должны получить словарь.
         context = super().get_context_data(**kwargs)
+        # Добавляем в контексте объект фильтрации.
+        context['filterset'] = self.filterset
         # К словарю добавим текущую дату в ключ 'time_now'.
         context['time_now'] = datetime.utcnow()
         # Добавим ещё одну пустую переменную, чтобы на её примере рассмотреть работу ещё одного фильтра.
@@ -35,4 +51,22 @@ class ProductDetail(DetailView):
     # Название объекта, в котором будет выбранный пользователем продукт
     context_object_name = 'product'
 
+# Добавляем новое представление для создания товаров
+class ProductCreate(CreateView):
+    # Указываем нашу разработанную форму
+    form_class = ProductForm
+    # Модель товаров
+    model = Product
+    # и новый шаблон, в котором используется форма.
+    template_name = 'product_edit.html'
+
+class ProductUpdate(UpdateView):
+    form_class = ProductForm
+    model = Product
+    template_name = 'product_edit.html'
+
+class ProductDelete(DeleteView):
+    model = Product
+    template_name = 'product_delete.html'
+    success_url = reverse_lazy('product_list')
 # Create your views here.

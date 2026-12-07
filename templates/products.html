@@ -11,6 +11,15 @@ Products
 <!-- В контенте на странице мы выводим все товары -->
 {% block content %}
 <h1>Все товары</h1>
+	<!-- Добавляем форму, которая объединяет набор полей, которые будут
+		отправляться в запросе -->
+	<form action="" method="get">
+		<!-- Переменная, которую мы передали через контекст, может
+			сгенерировать нам форму с полями -->
+		{{ filterset.form.as_p }}
+		<!-- Добавим кнопку отправки данных формы -->
+		<input type="submit" value="Найти" />
+	</form>
 <hr>
 <!-- Используем переданную из представления переменную time_now и применяем к ней фильтр date. По назначению этот фильтр очень похож на метод strftime у объекта datetime в Python - вывод времени в указанном формате.-->
     <h3>{% current_time '%b %d %Y' %}</h3>
@@ -19,7 +28,7 @@ Products
     <hr>
     <!-- Выводим товары, только если они есть с помощью тега if -->
     {% if products %}
-        <table align='center' width = 100%> <!-- Начинаем описывать таблицу -->
+        <table align="center" width = 100%> <!-- Начинаем описывать таблицу -->
 	    <tr><!-- Добавляем строку -->
 		<td><!-- Добавляем ячейку в строку -->
 		    <b>Название</b>
@@ -44,7 +53,7 @@ Products
 	        <td>{{ product.name }}</td>
 		<td>{{ product.description|truncatewords:2 }}</td>
 		<td>{{ product.category.name }}</td>
-		<td>{{ product.price|currency:"usd" }}</td>
+		<td>{{ product.price|currency:"rub" }}</td>
 		<td>{{ product.quantity }}</td>
 	    </tr>
 	{% endfor %}
@@ -53,6 +62,25 @@ Products
     {% else %}
 	<!-- Если товаров нет, говорим, что товаров нет ;) -->
 	<h2>Товаров нет!</h2>
-    
-    {% endif %}
+	{% endif %}
+	<!-- Добавляем пангинацию -->
+    {% if page_obj.has_previous %}
+    <a href="?{% url_replace page=1 %}">1</a>
+       {% if page_obj.previous_page_number != 1 %}
+           ...
+	   <a href="?{% url_replace page=page_obj.previous_page_number %}">{{ page_obj.previous_page_number }}</a>
+       {% endif %}
+   {% endif %}
+
+   {# Информация о текущей странице #}
+   {{ page_obj.number }}
+
+   {# Информация о следующих страницах #}
+   {% if page_obj.has_next %}
+       <a href="?{% url_replace page=page_obj.next_page_number %}">{{ page_obj.next_page_number }}</a>
+       {% if page_obj.paginator.num_pages != page_obj.next_page_number %}
+           ...
+           <a href="?{% url_replace page=page_obj.paginator.num_pages %}">{{ page_obj.paginator.num_pages }}</a>
+       {% endif %}
+   {% endif %}
 {% endblock content %}

@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'NewsPortal',
     'fpage',
     'SimpleApp',
+    'django_filters',
 ]
 
 SITE_ID = 1

@@ -6,6 +6,7 @@ Post
 {% endblock title %}
 
 {% block content %}
+
 <b>Заголовок:</b> {{ post.p_title|censor }}
 <br>
 <b>Дата публикации:</b> {{ post.p_time|date:'d M Y' }}

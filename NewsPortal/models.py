@@ -14,6 +14,9 @@ class Author(models.Model):
         print(f'Рейтинг пользователя "{self.userAuthor}": {self.u_raiting}')
         self.save()
 
+    def __str__(self):
+        return self.userAuthor.username
+
 class Category(models.Model):
     c_name = models.CharField(unique = True)
 

@@ -1,12 +1,6 @@
-<!-- 1. Вывести новости в следующем виде - 
-	заголовок, дата публикации, затем первые 20 слов текста статьи.
-	Можно выводить как списком, так и таблицей. Новости должны выводиться в порядке от более свежей к старой.
-     2. Сверху страницы должно быть выведено количество всех новостей (используется фильтр news/length)
-     3. По ссылке /news/<id новости> должна выводиться детальная информация о новости.
-     4. Заголовок, дата публикации в формате день.месяц.год и полный текст статьи.
 {% extends 'flatpages/default.html' %}
 
-{% load custom_filter %}
+{% load custom_filter custom_tags %}
 {% block title %}
 	Posts
 {% endblock title %}
@@ -14,19 +8,64 @@
 {% block content %}
 <h1>Все статьи: {{ posts|length }}</h1>
 <hr>
-<table>
-	<tr>
-		<td align='center'><b>Заголовок</b></td>
-		<td align='center'><b>Дата публикации</b></td>
-		<td align='center'><b>Текст статьи</b></td>
-	</tr>
-	{% for post in posts %}
-	<tr>
-		<!--<td>{{ post.id }} </td>-->
-		<td>{{ post.p_title|censor }}</td>
-		<td>{{ post.p_time|date:'d M Y' }} </td>
-		<td>{{ post.p_content|truncatewords:20|censor }}</td>
-	</tr>
-	{% endfor %}
+<a href="{% url 'news_create' %}">Добавить новость</a> | <a href="{% url 'article_create' %}">Добавить статью</a>
+<hr>
+
+<form action="" method="get">
+       {# Переменная, которую мы передали через контекст, может сгенерировать нам форму с полями #}
+       {{ filterset.form.as_p }}
+       {# Добавим кнопку отправки данных формы #}
+       <input type="submit" value="Найти" />
+</form>
+{% if posts %}
+	<table>
+		<tr>
+			<td align='center'><b>Заголовок</b></td>
+			<td align='center'><b>Дата публикации</b></td>
+			<td align='center'><b>Текст статьи</b></td>
+		</tr>
+		{% for post in posts %}
+		<tr>
+			<!--<td>{{ post.id }}</td>-->
+			<td>{{ post.p_title|censor }}</td>
+			<td>{{ post.p_time|date:'d M Y' }}</td>
+			<td>{{ post.p_content|truncatechars:20|censor }}</td>
+			<td>
+				{% if post.genre_sel == 'NE' %}
+    <a href="{% url 'news_edit' post.id %}">Редактировать</a>
+    <a href="{% url 'news_delete' post.id %}">Удалить</a>
+{% else %}
+    <a href="{% url 'article_edit' post.id %}">Редактировать</a>
+    <a href="{% url 'article_delete' post.id %}">Удалить</a>
+{% endif %}
+			</td>		
+		</tr>
+		{% empty %}
+		<h2>Статей соответствующих запросу нет:(</h2>
+		{% endfor %}
 </table>
+{% else %}
+<h2>Новостей и статей нет</h2>
+{% endif %}
+<!-- Добавляем пагинацию -->
+{% if is_paginated %}<!-- Если статей нет, пагинатор не выводит "1" внизу страницы, если статей достаточно, 
+для того, чтобы разместиться на одной странице, то "1" не будет выводиться. Если не использовать {% if is_paginated % }, то на пустой странице пагинатор оставляет "1" -->
+	{% if page_obj.has_previous %}
+	<a href="?{% url_replace page=1">1</a>
+		{% if page_obj.previous_page_number != 1 %}
+		...
+		<a href="?{% url_replace page=page_obj.previous_page_number %}">{{ page_obj.previous_page_number }}</a>
+		{% endif %}
+	{% endif %}
+
+	{{ page_obj.number }}
+
+	{% if page_obj.has_next %}
+		<a href="?{% url_replace page=page_obj.next_page_number %}">{{ page_obj.next_page_number }}</a>
+		{% if paginator.num_pages != page_obj.next_page_number %}
+		...
+		<a href="?{% url_replace page=page_obj.paginator.num_pages %}">{{ page_obj.paginator.num_pages }}</a>
+       		{% endif %}
+	{% endif %}
+{% endif %}
 {% endblock content %}
