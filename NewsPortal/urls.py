@@ -1,3 +1,4 @@
+from .views import upgrade_me, ProfileUpdate
 from django.urls import path
 from .views import (PostsList, PostDetail, NewsCreate, NewsUpdate, NewsDelete, 
                     ArticleCreate, ArticleUpdate, ArticleDelete)
@@ -11,4 +12,6 @@ urlpatterns = [
     path('articles/create/', ArticleCreate.as_view(), name='article_create'),
     path('articles/<int:pk>/edit/', ArticleUpdate.as_view(), name='article_edit'),
     path('articles/<int:pk>/delete/', ArticleDelete.as_view(), name='article_delete'),
+    path('upgrade/', upgrade_me, name='upgrade'),
+    path('profile/', ProfileUpdate.as_view(), name='profile_edit'),
 ]

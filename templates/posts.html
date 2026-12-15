@@ -6,6 +6,11 @@
 {% endblock title %}
 
 {% block content %}
+{% if user.is_authenticated %}
+    {% if is_not_author %}
+        <a href="{% url 'upgrade' %}">Стать автором</a>
+    {% endif %}
+{% endif %}
 <h1>Все статьи: {{ posts|length }}</h1>
 <hr>
 <a href="{% url 'news_create' %}">Добавить новость</a> | <a href="{% url 'article_create' %}">Добавить статью</a>
